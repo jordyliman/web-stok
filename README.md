@@ -31,8 +31,55 @@ Buka http://localhost:3000.
 | `npm run dev` | Server pengembangan |
 | `npm run build` | Build produksi |
 | `npm test` | Test unit (vitest) |
+| `npm run test:db` | Test aturan stok terhadap database (lihat di bawah) |
 | `npm run typecheck` | Cek tipe TypeScript |
 | `npm run lint` | ESLint |
+
+## Database
+
+Skema ada di `supabase/migrations/`:
+
+| File | Isi |
+|---|---|
+| `..._schema.sql` | Tabel `products`, `transactions`, `transaction_items`, `audit_log`, `profiles`, dan trigger profil untuk user baru |
+| `..._stock_views.sql` | View `stock_current` (sisa stok per barang) dan fungsi `stock_card(product_id, include_deleted)` (kartu stok dengan saldo berjalan) |
+| `..._write_functions.sql` | Fungsi tulis: `save_transaction`, `delete_transaction`, `save_product`, `delete_product` |
+| `..._security.sql` | RLS dan hak akses |
+
+Aturan penting:
+
+- Stok tidak disimpan. Stok selalu dihitung dari transaksi yang belum dihapus.
+- Aplikasi tidak menulis langsung ke tabel. Semua perubahan lewat fungsi di atas (dipanggil dengan `supabase.rpc(...)`). Fungsi itu mengunci baris barang, memeriksa saldo tidak negatif di setiap tanggal, lalu menulis audit log, semuanya dalam satu transaksi database.
+- Hapus transaksi = soft delete (`deleted_at`, `deleted_by`).
+
+Kode error dari fungsi tulis (`error.code` di hasil `supabase.rpc`):
+
+| Kode | Arti |
+|---|---|
+| `SK001` | Stok akan negatif. `error.message` sudah berisi pesan untuk pengguna, `error.details` berisi JSON `{code, date, balance}` |
+| `SK002` | Input tidak valid (pesan dalam Bahasa Indonesia) |
+| `SK003` | Data tidak ditemukan |
+| `42501` | Belum login |
+
+### Test database
+
+Test di `tests/db/` menguji 8 aturan stok dari bagian 9 handoff, ditambah validasi, master barang, dan RLS.
+
+Dengan Supabase lokal (migrasi diterapkan oleh `db reset`):
+
+```bash
+npx supabase db reset
+```
+
+```bash
+DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres npm run test:db
+```
+
+Dengan Postgres biasa tanpa Docker: `DB_TEST_BOOTSTRAP=1` membuat database baru `web_stok_test` di server itu, memasang pengganti minimal bagian Supabase (`tests/db/supabase-shim.sql`), lalu menjalankan semua migrasi.
+
+```bash
+DB_TEST_BOOTSTRAP=1 DATABASE_URL=postgresql://postgres@127.0.0.1:5432/postgres npm run test:db
+```
 
 ## Struktur
 
