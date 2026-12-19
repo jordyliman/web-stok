@@ -52,6 +52,12 @@ npm run seed:products
 - `/transaksi/baru`: catat Masuk, Keluar, atau Stok awal. Tanggal default hari ini (zona Asia/Jakarta). Satu transaksi bisa berisi beberapa barang; barang yang sama tidak bisa dipilih dua kali. Untuk Keluar, stok saat ini tampil di bawah barang dan jumlah yang melebihinya langsung ditolak di form. Database tetap memeriksa ulang semua tanggal (misalnya transaksi yang tanggalnya dimundurkan).
 - `/transaksi`: daftar transaksi terbaru (maksimal 200), dengan filter tanggal, jenis, barang, dan opsi tampilkan yang dihapus. Data dibaca lewat fungsi database `list_transactions`.
 
+## Detail, edit, dan hapus transaksi
+
+- `/transaksi/[id]`: detail transaksi (barang, total, siapa yang mencatat, kapan diubah atau dihapus) dan riwayat perubahannya dari audit log, dalam kalimat yang mudah dibaca (misalnya "N0001 jumlah: 8 → 3").
+- `/transaksi/[id]/ubah`: edit semua isi transaksi. Untuk Keluar, angka "stok saat ini" sudah memperhitungkan transaksi yang sedang diedit. Barang nonaktif yang sudah ada di transaksi tetap bisa dipertahankan.
+- Hapus: dengan konfirmasi, berupa soft delete. Ditolak jika membuat stok negatif di tanggal mana pun (misalnya menghapus barang masuk yang sudah terjual). Transaksi yang dihapus tetap terlihat dengan filter "tampilkan yang dihapus" dan tidak bisa diubah lagi.
+
 ## Perintah
 
 | Perintah | Fungsi |

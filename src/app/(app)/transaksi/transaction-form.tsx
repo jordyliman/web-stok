@@ -31,10 +31,11 @@ type Props = {
   cancelHref: string;
   submitLabel?: string;
   /**
-   * Stock this transaction already takes out per product (edit of a keluar),
-   * so the "available" figure counts it back in.
+   * Edit only: what the saved version of this transaction adds to (+) or
+   * takes from (-) each product's current stock. It is taken back out of the
+   * "available" figure, which then means: stock without this transaction.
    */
-  ownOutgoing?: Record<string, number>;
+  ownEffect?: Record<string, number>;
 };
 
 export function TransactionForm({
@@ -43,7 +44,7 @@ export function TransactionForm({
   onSave,
   cancelHref,
   submitLabel = "Simpan transaksi",
-  ownOutgoing = {},
+  ownEffect = {},
 }: Props) {
   const [serverError, setServerError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -70,10 +71,11 @@ export function TransactionForm({
   const byId = new Map(products.map((p) => [p.product_id, p]));
   const available = (productId: string) => {
     const product = byId.get(productId);
-    return product ? product.stock + (ownOutgoing[productId] ?? 0) : 0;
+    return product ? product.stock - (ownEffect[productId] ?? 0) : 0;
   };
   // For keluar, a quantity above the available stock is always rejected by
   // the database (the end balance would go negative), so stop it here.
+  // The database still checks every date (backdating, edits).
   const overStock =
     type === "keluar"
       ? items.map((item) => {

@@ -145,7 +145,9 @@ function TransactionCard({ row, highlight }: { row: TransactionListRow; highligh
       } ${row.deleted_at ? "opacity-70" : ""}`}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium">{formatDateId(row.trx_date)}</span>
+        <Link href={`/transaksi/${row.id}`} className="font-medium underline-offset-2 hover:underline">
+          {formatDateId(row.trx_date)}
+        </Link>
         <TrxTypeBadge type={row.type} />
         {row.deleted_at && <DeletedBadge />}
       </div>
@@ -175,6 +177,9 @@ function TransactionCard({ row, highlight }: { row: TransactionListRow; highligh
         <span className="font-medium tabular-nums">{formatRupiah(row.total_value)}</span>
       </div>
       {row.note && <p className="text-sm text-zinc-600 dark:text-zinc-400">{row.note}</p>}
+      <Link href={`/transaksi/${row.id}`} className="self-start text-sm font-medium underline underline-offset-2">
+        Lihat detail
+      </Link>
     </li>
   );
 }

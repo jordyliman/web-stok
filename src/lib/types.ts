@@ -41,3 +41,19 @@ export type TransactionListRow = {
   total_value: number;
   items: TransactionListItem[];
 };
+
+export type TransactionDetail = Omit<TransactionListRow, "items"> & {
+  deleted_by_name: string | null;
+  items: (TransactionListItem & { is_active: boolean })[];
+};
+
+export type AuditEntry = {
+  id: number;
+  entity: "transaction" | "product";
+  entity_id: string;
+  action: "create" | "update" | "delete";
+  changed_at: string;
+  changed_by_name: string | null;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+};
