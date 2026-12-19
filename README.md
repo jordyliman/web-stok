@@ -62,6 +62,10 @@ npm run seed:products
 
 - `/barang/[id]`: kartu stok satu barang. Dibuka dengan mengetuk barang di halaman Sisa stok. Isinya stok saat ini, total masuk dan keluar, dan semua baris transaksi dengan saldo berjalan (fungsi database `stock_card`). Urutannya: tanggal, lalu stok awal dan masuk sebelum keluar pada tanggal yang sama. Transaksi yang dihapus bisa ditampilkan (dicoret, tanpa saldo). Tanggal di setiap baris menuju detail transaksinya.
 
+## Log perubahan
+
+- `/log`: semua perubahan transaksi dan barang dari audit log, terbaru di atas, 50 per halaman ("Lihat yang lebih lama"), dengan filter Semua, Transaksi, atau Barang. Setiap entri menunjukkan siapa, kapan, apa yang berubah, dan tautan ke data terkait. Halaman ini hanya untuk dibaca: aplikasi tidak bisa mengubah atau menghapus log (dijaga oleh hak akses database).
+
 ## Perintah
 
 | Perintah | Fungsi |
