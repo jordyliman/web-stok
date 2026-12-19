@@ -24,6 +24,12 @@ npm run dev
 
 Buka http://localhost:3000.
 
+## Login
+
+- Semua halaman butuh login, kecuali `/login`. Yang belum login diarahkan ke `/login`, lalu dikembalikan ke halaman tujuan setelah berhasil masuk.
+- Pendaftaran publik dimatikan. Akun dibuat oleh pemilik di dashboard Supabase (Authentication > Users > Add user), dengan email dan password. Centang "Auto Confirm User".
+- Nama yang tampil di aplikasi diambil dari metadata `display_name` akun. Kalau kosong, dipakai bagian depan email. Di Supabase lokal, akun bisa dibuat di Studio (http://127.0.0.1:54323).
+
 ## Perintah
 
 | Perintah | Fungsi |
@@ -85,7 +91,10 @@ DB_TEST_BOOTSTRAP=1 DATABASE_URL=postgresql://postgres@127.0.0.1:5432/postgres n
 
 - `src/app/`: halaman (App Router).
 - `src/lib/supabase/`: klien Supabase untuk browser (`client.ts`), server (`server.ts`), dan penyegar sesi (`proxy.ts`).
-- `src/proxy.ts`: proxy Next.js (dulu bernama middleware) yang menyegarkan sesi login di setiap request.
+- `src/proxy.ts`: proxy Next.js (dulu bernama middleware) yang menyegarkan sesi login di setiap request dan mengarahkan yang belum login ke `/login`.
+- `src/lib/auth/`: `getCurrentUser()` (cek login di server, dipakai di setiap halaman dan Server Action), skema form login, pesan error login.
+- `src/app/login/`: halaman dan Server Action login.
+- `src/app/(app)/`: semua halaman yang butuh login, dengan header (menu dan tombol Keluar).
 - `supabase/migrations/`: migrasi skema database. Skema hanya diubah lewat migrasi, bukan lewat dashboard.
 - `supabase/config.jsonc`: konfigurasi Supabase lokal. Pendaftaran publik dimatikan (`enable_signup: false`).
 - `vercel.json`: fungsi Vercel di region `sin1` (Singapore).
