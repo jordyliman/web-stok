@@ -43,6 +43,7 @@ async function Stock() {
         products={products}
         hrefFor="card"
         emptyText="Belum ada barang. Tambahkan barang di menu Barang."
+        hint="Klik Nama Barang untuk menampilkan kartu stok"
       />
     </>
   );
