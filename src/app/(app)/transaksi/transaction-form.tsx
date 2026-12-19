@@ -1,9 +1,10 @@
 "use client";
 
+import { callAction } from "@/lib/action-call";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { useFieldArray, useForm, useWatch } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import {
   errorBoxClass,
   fieldErrorClass,
@@ -13,6 +14,7 @@ import {
 } from "@/components/styles";
 import { formatNumber, formatRupiah } from "@/lib/format";
 import { useResetOnHide } from "@/lib/hooks/use-reset-on-hide";
+import { digitsOnly, groupDigits } from "@/lib/money-input";
 import { PARTY_LABEL, TRX_TYPE_LABEL, TRX_TYPES } from "@/lib/transactions/labels";
 import {
   emptyItem,
@@ -96,7 +98,7 @@ export function TransactionForm({
     // Send the raw form strings: the Server Action validates them again.
     const raw = getValues();
     startTransition(async () => {
-      const result = await onSave(raw);
+      const result = await callAction(() => onSave(raw));
       if (result?.error) setServerError(result.error);
     });
   });
@@ -202,14 +204,24 @@ export function TransactionForm({
                   <label htmlFor={`items.${index}.unit_price`} className="text-sm font-medium">
                     Harga satuan (Rp)
                   </label>
-                  <input
-                    id={`items.${index}.unit_price`}
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    autoComplete="off"
-                    placeholder="0"
-                    className={inputClass}
-                    {...register(`items.${index}.unit_price`)}
+                  <Controller
+                    control={control}
+                    name={`items.${index}.unit_price`}
+                    render={({ field: price }) => (
+                      // Shows 1.500.000 while the form keeps plain digits (1500000).
+                      <input
+                        id={`items.${index}.unit_price`}
+                        ref={price.ref}
+                        name={price.name}
+                        value={groupDigits(price.value)}
+                        onChange={(e) => price.onChange(digitsOnly(e.target.value))}
+                        onBlur={price.onBlur}
+                        inputMode="numeric"
+                        autoComplete="off"
+                        placeholder="0"
+                        className={inputClass}
+                      />
+                    )}
                   />
                   {itemErrors?.unit_price && <p className={fieldErrorClass}>{itemErrors.unit_price.message}</p>}
                 </div>

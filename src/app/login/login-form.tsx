@@ -1,5 +1,6 @@
 "use client";
 
+import { callAction } from "@/lib/action-call";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -20,7 +21,7 @@ export function LoginForm() {
   const onSubmit = handleSubmit((values) => {
     setServerError(null);
     startTransition(async () => {
-      const result = await login({ ...values, next });
+      const result = await callAction(() => login({ ...values, next }));
       if (result?.error) setServerError(result.error);
     });
   });

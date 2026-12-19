@@ -1,5 +1,6 @@
 "use client";
 
+import { callAction } from "@/lib/action-call";
 import { useState, useTransition } from "react";
 import { dangerButtonClass, errorBoxClass } from "@/components/styles";
 import { useResetOnHide } from "@/lib/hooks/use-reset-on-hide";
@@ -20,7 +21,7 @@ export function DeleteTransactionButton({ id, label }: { id: string; label: stri
     }
     setError(null);
     startTransition(async () => {
-      const result = await deleteTransaction(id);
+      const result = await callAction(() => deleteTransaction(id));
       if (result?.error) setError(result.error);
     });
   };

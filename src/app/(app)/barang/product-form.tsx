@@ -1,5 +1,6 @@
 "use client";
 
+import { callAction } from "@/lib/action-call";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useState, useTransition } from "react";
@@ -43,7 +44,7 @@ export function ProductForm({ productId, defaultValues, canDelete }: Props) {
   const onSubmit = handleSubmit((values) => {
     setServerError(null);
     startTransition(async () => {
-      const result = await saveProduct(productId, values);
+      const result = await callAction(() => saveProduct(productId, values));
       if (result?.error) setServerError(result.error);
     });
   });
@@ -53,7 +54,7 @@ export function ProductForm({ productId, defaultValues, canDelete }: Props) {
     if (!window.confirm(`Hapus barang ${defaultValues.code}? Tindakan ini tidak bisa dibatalkan.`)) return;
     setServerError(null);
     startTransition(async () => {
-      const result = await deleteProduct(productId);
+      const result = await callAction(() => deleteProduct(productId));
       if (result?.error) setServerError(result.error);
     });
   };
@@ -84,8 +85,8 @@ export function ProductForm({ productId, defaultValues, canDelete }: Props) {
       </Field>
 
       {productId && (
-        <label className="flex min-h-12 items-center gap-3">
-          <input type="checkbox" className="h-5 w-5" {...register("is_active")} />
+        <label className="flex min-h-12 items-start gap-3 py-1">
+          <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0" {...register("is_active")} />
           <span>
             Aktif
             <span className="block text-sm text-zinc-600 dark:text-zinc-400">

@@ -6,7 +6,7 @@ import { safeNextPath } from "@/lib/auth/redirect";
 import { loginSchema } from "@/lib/auth/schema";
 import { createClient } from "@/lib/supabase/server";
 
-export type LoginState = { error: string | null };
+export type LoginState = { error: string } | undefined;
 
 export async function login(input: {
   email: string;

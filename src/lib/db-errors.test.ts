@@ -14,6 +14,10 @@ describe("dbErrorMessage", () => {
     expect(dbErrorMessage({ code: "42501", message: "Anda harus login." })).toMatch(/login lagi/);
   });
 
+  it("explains an unreachable database", () => {
+    expect(dbErrorMessage({ code: "", message: "TypeError: fetch failed" })).toMatch(/Tidak bisa terhubung/);
+  });
+
   it("hides unexpected technical errors", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(dbErrorMessage({ code: "23505", message: "duplicate key value" })).toBe(

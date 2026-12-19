@@ -13,6 +13,9 @@ export const DB_ERROR = {
  */
 export function dbErrorMessage(error: { code?: string; message?: string } | null | undefined): string {
   if (!error) return "Terjadi kesalahan. Coba lagi.";
+  if (isNetworkError(error)) {
+    return "Tidak bisa terhubung ke database. Periksa koneksi internet lalu coba lagi.";
+  }
   switch (error.code) {
     case DB_ERROR.stockNegative:
     case DB_ERROR.invalidInput:
@@ -24,4 +27,9 @@ export function dbErrorMessage(error: { code?: string; message?: string } | null
   }
   console.error("Unexpected database error", error);
   return "Terjadi kesalahan saat menyimpan. Coba lagi.";
+}
+
+/** supabase-js reports an unreachable server as an error whose message comes from fetch. */
+function isNetworkError(error: { code?: string; message?: string }): boolean {
+  return !error.code && /fetch failed|failed to fetch|network|ECONNREFUSED|ETIMEDOUT|ENOTFOUND/i.test(error.message ?? "");
 }
