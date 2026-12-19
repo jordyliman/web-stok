@@ -30,6 +30,22 @@ Buka http://localhost:3000.
 - Pendaftaran publik dimatikan. Akun dibuat oleh pemilik di dashboard Supabase (Authentication > Users > Add user), dengan email dan password. Centang "Auto Confirm User".
 - Nama yang tampil di aplikasi diambil dari metadata `display_name` akun. Kalau kosong, dipakai bagian depan email. Di Supabase lokal, akun bisa dibuat di Studio (http://127.0.0.1:54323).
 
+## Master barang dan seed
+
+- Halaman `/barang`: daftar barang dengan stok dan pencarian, tambah (`/barang/baru`), ubah dan nonaktifkan (`/barang/[id]/ubah`). Barang tanpa transaksi bisa dihapus; barang yang sudah punya transaksi hanya bisa dinonaktifkan.
+- Daftar barang Napolly dari pemilik ada di `supabase/seed/products.csv` (kolom `code,name,model_type`).
+- Impor dengan skrip seed. Skrip login sebagai pemilik (bukan memakai kunci `service_role`), jadi impor tercatat di audit log atas nama pemilik. Aman dijalankan ulang: kode yang sudah ada hanya diperbarui jika nama atau tipenya berubah, dan tidak ada barang yang dinonaktifkan atau dihapus.
+
+Isi `SEED_EMAIL` dan `SEED_PASSWORD` di `.env.local` (atau langsung di terminal), lalu cek dulu tanpa menyimpan:
+
+```bash
+npm run seed:products -- --dry-run
+```
+
+```bash
+npm run seed:products
+```
+
 ## Perintah
 
 | Perintah | Fungsi |
@@ -37,6 +53,7 @@ Buka http://localhost:3000.
 | `npm run dev` | Server pengembangan |
 | `npm run build` | Build produksi |
 | `npm test` | Test unit (vitest) |
+| `npm run seed:products` | Impor barang dari CSV (lihat di atas) |
 | `npm run test:db` | Test aturan stok terhadap database (lihat di bawah) |
 | `npm run typecheck` | Cek tipe TypeScript |
 | `npm run lint` | ESLint |
