@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { dbErrorMessage } from "@/lib/db-errors";
+import { revalidateAppData } from "@/lib/revalidate";
 import { productSchema, uuidSchema, type ProductInput } from "@/lib/products/schema";
 import { createClient } from "@/lib/supabase/server";
 
@@ -23,6 +24,7 @@ export async function saveProduct(id: string | null, input: ProductInput): Promi
     p_id: id,
   });
   if (error) return { error: dbErrorMessage(error) };
+  revalidateAppData();
   redirect("/barang");
 }
 
@@ -32,5 +34,6 @@ export async function deleteProduct(id: string): Promise<ActionResult> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("delete_product", { p_id: id });
   if (error) return { error: dbErrorMessage(error) };
+  revalidateAppData();
   redirect("/barang");
 }

@@ -7,7 +7,18 @@ import { inputClass } from "@/components/styles";
 import { filterProducts } from "@/lib/products/search";
 import type { ProductWithStock } from "@/lib/types";
 
-export function ProductTable({ products }: { products: ProductWithStock[] }) {
+type Props = {
+  products: ProductWithStock[];
+  /** Where a row leads; null renders plain rows. */
+  hrefFor?: "edit" | null;
+  emptyText?: string;
+};
+
+export function ProductTable({
+  products,
+  hrefFor = "edit",
+  emptyText = "Belum ada barang. Tambahkan barang baru atau jalankan skrip seed.",
+}: Props) {
   const [query, setQuery] = useState("");
   const shown = filterProducts(products, query);
 
@@ -27,18 +38,15 @@ export function ProductTable({ products }: { products: ProductWithStock[] }) {
 
       {products.length === 0 ? (
         <p className="py-8 text-center text-zinc-600 dark:text-zinc-400">
-          Belum ada barang. Tambahkan barang baru atau jalankan skrip seed.
+          {emptyText}
         </p>
       ) : shown.length === 0 ? (
         <p className="py-8 text-center text-zinc-600 dark:text-zinc-400">Tidak ada barang yang cocok.</p>
       ) : (
         <ul className="divide-y divide-zinc-200 rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
           {shown.map((p) => (
-            <li key={p.product_id}>
-              <Link
-                href={`/barang/${p.product_id}/ubah`}
-                className="flex items-center justify-between gap-3 px-3 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-900"
-              >
+            <li key={p.product_id} data-testid="product-row">
+              <RowLink href={hrefFor === "edit" ? `/barang/${p.product_id}/ubah` : null}>
                 <div className="flex min-w-0 flex-col">
                   <span className="flex items-center gap-2 font-medium">
                     {p.code}
@@ -53,11 +61,21 @@ export function ProductTable({ products }: { products: ProductWithStock[] }) {
                   <span className="text-xs text-zinc-500">Stok</span>
                   <StockValue stock={p.stock} />
                 </div>
-              </Link>
+              </RowLink>
             </li>
           ))}
         </ul>
       )}
     </div>
+  );
+}
+
+function RowLink({ href, children }: { href: string | null; children: React.ReactNode }) {
+  const className = "flex items-center justify-between gap-3 px-3 py-3";
+  if (!href) return <div className={className}>{children}</div>;
+  return (
+    <Link href={href} className={`${className} hover:bg-zinc-50 dark:hover:bg-zinc-900`}>
+      {children}
+    </Link>
   );
 }

@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useLayoutEffect, useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import {
   dangerButtonClass,
@@ -12,6 +12,7 @@ import {
   primaryButtonClass,
   secondaryButtonClass,
 } from "@/components/styles";
+import { useResetOnHide } from "@/lib/hooks/use-reset-on-hide";
 import { productSchema, type ProductInput } from "@/lib/products/schema";
 import { deleteProduct, saveProduct } from "./actions";
 
@@ -32,17 +33,12 @@ export function ProductForm({ productId, defaultValues, canDelete }: Props) {
     formState: { errors },
   } = useForm<ProductInput>({ resolver: zodResolver(productSchema), defaultValues });
 
-  // Next.js keeps visited pages alive (hidden) instead of unmounting them.
-  // Drop unsaved input and messages when this page is hidden, so coming back
-  // never shows an old draft. Fresh server data remounts the form via `key`.
-  const initialValues = useRef(defaultValues);
-  useLayoutEffect(() => {
-    const values = initialValues.current;
-    return () => {
-      reset(values);
-      setServerError(null);
-    };
-  }, [reset]);
+  // Drop unsaved input when the page is hidden; fresh server data remounts
+  // the form via `key` (see the edit page).
+  useResetOnHide(() => {
+    reset(defaultValues);
+    setServerError(null);
+  });
 
   const onSubmit = handleSubmit((values) => {
     setServerError(null);

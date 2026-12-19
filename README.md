@@ -46,6 +46,12 @@ npm run seed:products -- --dry-run
 npm run seed:products
 ```
 
+## Transaksi dan sisa stok
+
+- `/`: sisa stok semua barang, dengan ringkasan (total unit, barang aktif, stok habis) dan pencarian. Barang dengan stok 0 ditandai "Habis".
+- `/transaksi/baru`: catat Masuk, Keluar, atau Stok awal. Tanggal default hari ini (zona Asia/Jakarta). Satu transaksi bisa berisi beberapa barang; barang yang sama tidak bisa dipilih dua kali. Untuk Keluar, stok saat ini tampil di bawah barang dan jumlah yang melebihinya langsung ditolak di form. Database tetap memeriksa ulang semua tanggal (misalnya transaksi yang tanggalnya dimundurkan).
+- `/transaksi`: daftar transaksi terbaru (maksimal 200), dengan filter tanggal, jenis, barang, dan opsi tampilkan yang dihapus. Data dibaca lewat fungsi database `list_transactions`.
+
 ## Perintah
 
 | Perintah | Fungsi |

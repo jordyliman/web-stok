@@ -13,7 +13,7 @@ export async function UserMenu() {
           type="submit"
           className="h-10 rounded-lg border border-zinc-300 px-3 text-sm font-medium dark:border-zinc-700"
         >
-          Keluar
+          Keluar akun
         </button>
       </form>
     </div>

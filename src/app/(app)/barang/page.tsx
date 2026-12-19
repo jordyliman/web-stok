@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { primaryButtonClass } from "@/components/styles";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { listProductsWithStock } from "@/lib/products/queries";
-import { ProductTable } from "./product-table";
+import { ProductTable } from "@/components/product-table";
 
 export const metadata: Metadata = { title: "Barang | Stok Furnitur Napolly" };
 
