@@ -3,7 +3,7 @@ import type { TrxType } from "@/lib/types";
 
 export function TrxTypeBadge({ type }: { type: TrxType }) {
   return (
-    <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${TRX_TYPE_BADGE_CLASS[type]}`}>
+    <span className={`whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-medium ${TRX_TYPE_BADGE_CLASS[type]}`}>
       {TRX_TYPE_LABEL[type]}
     </span>
   );

@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import type { Product, ProductWithStock } from "@/lib/types";
+import type { Product, ProductWithStock, StockCardRow } from "@/lib/types";
 
 export async function listProductsWithStock(): Promise<ProductWithStock[]> {
   const supabase = await createClient();
@@ -32,4 +32,29 @@ export async function productHasTransactions(id: string): Promise<boolean> {
     .eq("product_id", id);
   if (error) throw new Error(`Gagal memeriksa transaksi barang: ${error.message}`);
   return (count ?? 0) > 0;
+}
+
+export async function getStockCard(productId: string, includeDeleted: boolean): Promise<StockCardRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("stock_card", {
+    p_product_id: productId,
+    p_include_deleted: includeDeleted,
+  });
+  if (error) throw new Error(`Gagal membaca kartu stok: ${error.message}`);
+  return ((data ?? []) as StockCardRow[]).map((r) => ({
+    ...r,
+    unit_price: Number(r.unit_price),
+    balance: r.balance === null ? null : Number(r.balance),
+  }));
+}
+
+export async function getProductStock(productId: string): Promise<number> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("stock_current")
+    .select("stock")
+    .eq("product_id", productId)
+    .maybeSingle();
+  if (error) throw new Error(`Gagal membaca stok: ${error.message}`);
+  return Number(data?.stock ?? 0);
 }

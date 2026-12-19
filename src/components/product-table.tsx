@@ -10,7 +10,7 @@ import type { ProductWithStock } from "@/lib/types";
 type Props = {
   products: ProductWithStock[];
   /** Where a row leads; null renders plain rows. */
-  hrefFor?: "edit" | null;
+  hrefFor?: "edit" | "card" | null;
   emptyText?: string;
 };
 
@@ -46,7 +46,15 @@ export function ProductTable({
         <ul className="divide-y divide-zinc-200 rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
           {shown.map((p) => (
             <li key={p.product_id} data-testid="product-row">
-              <RowLink href={hrefFor === "edit" ? `/barang/${p.product_id}/ubah` : null}>
+              <RowLink
+                href={
+                  hrefFor === "edit"
+                    ? `/barang/${p.product_id}/ubah`
+                    : hrefFor === "card"
+                      ? `/barang/${p.product_id}`
+                      : null
+                }
+              >
                 <div className="flex min-w-0 flex-col">
                   <span className="flex items-center gap-2 font-medium">
                     {p.code}

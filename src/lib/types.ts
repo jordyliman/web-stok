@@ -57,3 +57,19 @@ export type AuditEntry = {
   before: Record<string, unknown> | null;
   after: Record<string, unknown> | null;
 };
+
+export type StockCardRow = {
+  transaction_id: string;
+  item_id: string;
+  trx_date: string;
+  type: TrxType;
+  party_name: string | null;
+  note: string | null;
+  qty_in: number;
+  qty_out: number;
+  unit_price: number;
+  /** Running balance after this line; null for deleted transactions. */
+  balance: number | null;
+  created_at: string;
+  deleted_at: string | null;
+};

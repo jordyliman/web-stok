@@ -41,7 +41,7 @@ async function Stock() {
       </dl>
       <ProductTable
         products={products}
-        hrefFor={null}
+        hrefFor="card"
         emptyText="Belum ada barang. Tambahkan barang di menu Barang."
       />
     </>

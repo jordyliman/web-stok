@@ -58,6 +58,10 @@ npm run seed:products
 - `/transaksi/[id]/ubah`: edit semua isi transaksi. Untuk Keluar, angka "stok saat ini" sudah memperhitungkan transaksi yang sedang diedit. Barang nonaktif yang sudah ada di transaksi tetap bisa dipertahankan.
 - Hapus: dengan konfirmasi, berupa soft delete. Ditolak jika membuat stok negatif di tanggal mana pun (misalnya menghapus barang masuk yang sudah terjual). Transaksi yang dihapus tetap terlihat dengan filter "tampilkan yang dihapus" dan tidak bisa diubah lagi.
 
+## Kartu stok
+
+- `/barang/[id]`: kartu stok satu barang. Dibuka dengan mengetuk barang di halaman Sisa stok. Isinya stok saat ini, total masuk dan keluar, dan semua baris transaksi dengan saldo berjalan (fungsi database `stock_card`). Urutannya: tanggal, lalu stok awal dan masuk sebelum keluar pada tanggal yang sama. Transaksi yang dihapus bisa ditampilkan (dicoret, tanpa saldo). Tanggal di setiap baris menuju detail transaksinya.
+
 ## Perintah
 
 | Perintah | Fungsi |

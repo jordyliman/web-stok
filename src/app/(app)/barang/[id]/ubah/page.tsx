@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -28,7 +29,11 @@ async function EditProduct({ params }: { params: Promise<{ id: string }> }) {
   if (!product) notFound();
 
   return (
-    <ProductForm
+    <>
+      <Link href={`/barang/${product.id}`} className="text-sm font-medium underline underline-offset-2">
+        Lihat kartu stok {product.code}
+      </Link>
+      <ProductForm
       // Remount when the saved data changes, so the form never shows stale values.
       key={JSON.stringify([product.code, product.name, product.model_type, product.is_active])}
       productId={product.id}
@@ -38,7 +43,8 @@ async function EditProduct({ params }: { params: Promise<{ id: string }> }) {
         model_type: product.model_type ?? "",
         is_active: product.is_active,
       }}
-      canDelete={!hasTransactions}
-    />
+        canDelete={!hasTransactions}
+      />
+    </>
   );
 }
